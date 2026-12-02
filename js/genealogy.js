@@ -1,12 +1,11 @@
+
 /* =========================================
    Scholar Data
    ========================================= */
 
 const genealogy = {
 
-    /* =========================================
-       Original Lineage
-       ========================================= */
+    /* Original Lineage */
 
     giddings: {
         name: "Franklin Henry Giddings",
@@ -87,10 +86,7 @@ const genealogy = {
         ]
     },
 
-
-    /* =========================================
-       José's Two Mentorship Branches
-       ========================================= */
+    /* José's Two Mentorship Branches */
 
     "rodriguez-muniz": {
         name: "Michael Rodríguez-Muñiz",
@@ -120,10 +116,7 @@ const genealogy = {
         ]
     },
 
-
-    /* =========================================
-       Second Lineage
-       ========================================= */
+    /* Second Lineage */
 
     ogles: {
         name: "Richard Ogles",
@@ -150,7 +143,7 @@ const genealogy = {
         ]
     },
 
-    "pattillo": {
+    pattillo: {
         name: "Mary Pattillo",
         role: "Sociologist",
         institution: "Northwestern University",
@@ -178,10 +171,7 @@ const genealogy = {
         ]
     },
 
-
-    /* =========================================
-       Current Scholar
-       ========================================= */
+    /* Current Scholar */
 
     julio: {
         name: "Julio Cedillo",
@@ -221,15 +211,12 @@ const relationships = [
     ["itzigsohn", "rodriguez-muniz"],
     ["itzigsohn", "hammer"],
 
-    /* Both original branches lead to Julio */
+    /* Both branches lead to Julio */
 
     ["rodriguez-muniz", "julio"],
     ["hammer", "julio"],
 
-
-    /* =========================================
-       Second lineage
-       ========================================= */
+    /* Second lineage */
 
     ["ogles", "william-julius-wilson"],
     ["william-julius-wilson", "pattillo"],
@@ -249,23 +236,14 @@ function initializeGenealogy() {
         document.getElementById("genealogyNetwork");
 
     if (!container) {
-        console.warn(
-            "genealogyNetwork container not found."
-        );
+        console.warn("genealogyNetwork container not found.");
         return;
     }
 
-
-    /* Clear anything already inside */
-
     container.innerHTML = "";
 
-
-    let width =
-        container.clientWidth;
-
-    let height =
-        container.clientHeight;
+    let width = container.clientWidth;
+    let height = container.clientHeight;
 
 
     /* =========================================
@@ -277,18 +255,14 @@ function initializeGenealogy() {
             .append("svg")
             .attr("width", width)
             .attr("height", height)
-            .attr(
-                "viewBox",
-                `0 0 ${width} ${height}`
-            );
+            .attr("viewBox", `0 0 ${width} ${height}`);
 
 
     /* =========================================
-       Main zoom container
+       Main Zoom Container
        ========================================= */
 
-    const network =
-        svg.append("g");
+    const network = svg.append("g");
 
 
     /* =========================================
@@ -307,7 +281,6 @@ function initializeGenealogy() {
 
             });
 
-
     svg.call(zoom);
 
 
@@ -322,14 +295,105 @@ function initializeGenealogy() {
                 ...person
             }));
 
-
     const linkData =
-        relationships.map(
-            ([source, target]) => ({
-                source,
-                target
-            })
-        );
+        relationships.map(([source, target]) => ({
+            source,
+            target
+        }));
+
+
+    /* =========================================
+       Initial Layout Positions
+       ========================================= */
+
+    const layoutPositions = {
+
+        /* Original lineage */
+
+        giddings: {
+            x: width * 0.25,
+            y: height * 0.16
+        },
+
+        chapin: {
+            x: width * 0.25,
+            y: height * 0.27
+        },
+
+        sewell: {
+            x: width * 0.25,
+            y: height * 0.38
+        },
+
+        haller: {
+            x: width * 0.25,
+            y: height * 0.49
+        },
+
+        portes: {
+            x: width * 0.25,
+            y: height * 0.60
+        },
+
+        itzigsohn: {
+            x: width * 0.25,
+            y: height * 0.71
+        },
+
+        "rodriguez-muniz": {
+            x: width * 0.15,
+            y: height * 0.84
+        },
+
+        hammer: {
+            x: width * 0.35,
+            y: height * 0.84
+        },
+
+        /* Second lineage */
+
+        ogles: {
+            x: width * 0.75,
+            y: height * 0.16
+        },
+
+        "william-julius-wilson": {
+            x: width * 0.75,
+            y: height * 0.32
+        },
+
+        pattillo: {
+            x: width * 0.75,
+            y: height * 0.48
+        },
+
+        "lara-millan": {
+            x: width * 0.75,
+            y: height * 0.64
+        },
+
+        /* Shared endpoint */
+
+        julio: {
+            x: width * 0.50,
+            y: height * 0.91
+        }
+
+    };
+
+
+    /* Give nodes their initial positions */
+
+    nodeData.forEach(d => {
+
+        const position = layoutPositions[d.id];
+
+        if (position) {
+            d.x = position.x;
+            d.y = position.y;
+        }
+
+    });
 
 
     /* =========================================
@@ -360,18 +424,9 @@ function initializeGenealogy() {
             .enter()
             .append("g")
             .attr("class", "person-node")
-            .attr(
-                "data-person",
-                d => d.id
-            )
-            .attr(
-                "tabindex",
-                0
-            )
-            .attr(
-                "role",
-                "button"
-            );
+            .attr("data-person", d => d.id)
+            .attr("tabindex", 0)
+            .attr("role", "button");
 
 
     /* =========================================
@@ -380,30 +435,20 @@ function initializeGenealogy() {
 
     nodes
         .append("circle")
-        .attr(
-            "class",
-            "person-circle"
-        )
-        .attr(
-            "r",
-            d => {
+        .attr("class", "person-circle")
+        .attr("r", d => {
 
-                if (
-                    d.id === "julio"
-                ) {
-                    return 9;
-                }
-
-                if (
-                    d.id === "itzigsohn"
-                ) {
-                    return 7;
-                }
-
-                return 5.5;
-
+            if (d.id === "julio") {
+                return 8;
             }
-        );
+
+            if (d.id === "itzigsohn") {
+                return 7;
+            }
+
+            return 5.5;
+
+        });
 
 
     /* =========================================
@@ -412,183 +457,48 @@ function initializeGenealogy() {
 
     nodes
         .append("text")
-        .attr(
-            "class",
-            "person-label"
-        )
-        .attr(
-            "x",
-            12
-        )
-        .attr(
-            "y",
-            4
-        )
-        .text(
-            d => d.name
-        );
+        .attr("class", "person-label")
+        .attr("x", 12)
+        .attr("y", 4)
+        .text(d => d.name);
 
 
     /* =========================================
-       Hover
+       Force Simulation
        ========================================= */
 
-    nodes
-        .on(
-            "mouseenter",
-            function(event, d) {
+    const simulation =
+        d3.forceSimulation(nodeData)
 
-                highlightConnections(
-                    d.id
-                );
-
-            }
-        )
-
-        .on(
-            "mouseleave",
-            clearConnections
-        );
-
-
-    /* =========================================
-       Click
-       ========================================= */
-
-    nodes
-        .on(
-            "click",
-            function(event, d) {
-
-                event.stopPropagation();
-
-                selectPerson(
-                    d.id
-                );
-
-            }
-        );
-
-
-    /* =========================================
-       Keyboard
-       ========================================= */
-
-    nodes
-        .on(
-            "keydown",
-            function(event, d) {
-
-                if (
-                    event.key === "Enter" ||
-                    event.key === " "
-                ) {
-
-                    event.preventDefault();
-
-                    selectPerson(
-                        d.id
-                    );
-
-                }
-
-            }
-        );
-
-
-    /* =========================================
-       Dragging
-       ========================================= */
-
-    nodes.call(
-
-        d3.drag()
-
-            .on(
-                "start",
-                dragStarted
+            .force(
+                "link",
+                d3.forceLink(linkData)
+                    .id(d => d.id)
+                    .distance(105)
+                    .strength(0.9)
             )
 
-            .on(
-                "drag",
-                dragged
+            .force(
+                "charge",
+                d3.forceManyBody()
+                    .strength(-180)
             )
 
-            .on(
-                "end",
-                dragEnded
+            .force(
+                "center",
+                d3.forceCenter(
+                    width / 2,
+                    height / 2
+                )
             )
 
-    );
+            .force(
+                "collision",
+                d3.forceCollide()
+                    .radius(35)
+            )
 
-
-    /* =========================================
-       Bottom-Anchored Genealogy Layout
-       ========================================= */
-
-    // Positions are proportional to the canvas so the layout
-    // remains responsive when the browser window changes size.
-    const layoutPositions = {
-        /* Original intellectual lineage */
-        giddings:   { x: 0.24, y: 0.10 },
-        chapin:     { x: 0.24, y: 0.19 },
-        sewell:     { x: 0.24, y: 0.28 },
-        haller:     { x: 0.24, y: 0.37 },
-        portes:     { x: 0.24, y: 0.46 },
-        itzigsohn:  { x: 0.24, y: 0.55 },
-
-        /* José's two mentorship branches */
-        "rodriguez-muniz": { x: 0.15, y: 0.72 },
-        hammer:            { x: 0.35, y: 0.72 },
-
-        /* Second intellectual lineage */
-        ogles:                   { x: 0.77, y: 0.12 },
-        "william-julius-wilson": { x: 0.77, y: 0.30 },
-        pattillo:                { x: 0.77, y: 0.48 },
-        "lara-millan":            { x: 0.77, y: 0.68 },
-
-        /* Current scholar, anchoring the bottom */
-        julio: { x: 0.50, y: 0.90 }
-    };
-
-
-    // Give every node its initial position before starting the simulation.
-    nodeData.forEach(d => {
-        const position = layoutPositions[d.id];
-        d.x = position.x * width;
-        d.y = position.y * height;
-    });
-
-
-    // Positional forces preserve the branching structure while allowing
-    // small adjustments to prevent labels and nodes from overlapping.
-    const simulation = d3.forceSimulation(nodeData)
-        .force(
-            "link",
-            d3.forceLink(linkData)
-                .id(d => d.id)
-                .distance(75)
-                .strength(0.08)
-        )
-        .force(
-            "charge",
-            d3.forceManyBody().strength(-30)
-        )
-        .force(
-            "position-x",
-            d3.forceX(d => layoutPositions[d.id].x * width)
-                .strength(1.2)
-        )
-        .force(
-            "position-y",
-            d3.forceY(d => layoutPositions[d.id].y * height)
-                .strength(1.2)
-        )
-        .force(
-            "collision",
-            d3.forceCollide().radius(29).strength(0.9)
-        )
-        .on("tick", ticked);
+            .on("tick", ticked);
 
 
     /* =========================================
@@ -598,34 +508,15 @@ function initializeGenealogy() {
     function ticked() {
 
         links
-
-            .attr(
-                "x1",
-                d => d.source.x
-            )
-
-            .attr(
-                "y1",
-                d => d.source.y
-            )
-
-            .attr(
-                "x2",
-                d => d.target.x
-            )
-
-            .attr(
-                "y2",
-                d => d.target.y
-            );
-
+            .attr("x1", d => d.source.x)
+            .attr("y1", d => d.source.y)
+            .attr("x2", d => d.target.x)
+            .attr("y2", d => d.target.y);
 
         nodes
-
             .attr(
                 "transform",
-                d =>
-                    `translate(${d.x}, ${d.y})`
+                d => `translate(${d.x}, ${d.y})`
             );
 
     }
@@ -638,11 +529,9 @@ function initializeGenealogy() {
     function dragStarted(event, d) {
 
         if (!event.active) {
-
             simulation
                 .alphaTarget(0.3)
                 .restart();
-
         }
 
         d.fx = d.x;
@@ -663,45 +552,87 @@ function initializeGenealogy() {
     }
 
 
-   /* =========================================
-   Drag End
-   ========================================= */
+    /* =========================================
+       Drag End
+       ========================================= */
 
-function dragEnded(event, d) {
+    function dragEnded(event, d) {
 
-    if (!event.active) {
-        simulation.alphaTarget(0);
+        if (!event.active) {
+            simulation.alphaTarget(0);
+        }
+
+        // Release the node into the force simulation.
+        // Connected nodes can now respond naturally.
+
+        d.fx = null;
+        d.fy = null;
+
+        simulation
+            .alpha(0.35)
+            .restart();
+
     }
 
-    // Save the node's new position as its updated target.
-    layoutPositions[d.id] = {
-        x: d.x / width,
-        y: d.y / height
-    };
 
-    // Release the node so the simulation can continue.
-    d.fx = null;
-    d.fy = null;
+    /* =========================================
+       Attach Drag Behavior
+       ========================================= */
 
-    simulation
-        .alpha(0.15)
-        .restart();
+    nodes.call(
+        d3.drag()
+            .on("start", dragStarted)
+            .on("drag", dragged)
+            .on("end", dragEnded)
+    );
 
-}
+
+    /* =========================================
+       Hover
+       ========================================= */
+
+    nodes
+        .on("mouseenter", function(event, d) {
+            highlightConnections(d.id);
+        })
+        .on("mouseleave", clearConnections);
+
+
+    /* =========================================
+       Click
+       ========================================= */
+
+    nodes.on("click", function(event, d) {
+
+        event.stopPropagation();
+        selectPerson(d.id);
+
+    });
+
+
+    /* =========================================
+       Keyboard
+       ========================================= */
+
+    nodes.on("keydown", function(event, d) {
+
+        if (event.key === "Enter" || event.key === " ") {
+
+            event.preventDefault();
+            selectPerson(d.id);
+
+        }
+
+    });
 
 
     /* =========================================
        Click Background
        ========================================= */
 
-    svg.on(
-        "click",
-        () => {
-
-            closePanel();
-
-        }
-    );
+    svg.on("click", () => {
+        closePanel();
+    });
 
 
     /* =========================================
@@ -709,6 +640,7 @@ function dragEnded(event, d) {
        ========================================= */
 
     window.addEventListener("resize", () => {
+
         width = container.clientWidth;
         height = container.clientHeight;
 
@@ -719,17 +651,15 @@ function dragEnded(event, d) {
 
         simulation
             .force(
-                "position-x",
-                d3.forceX(d => layoutPositions[d.id].x * width)
-                    .strength(1.2)
+                "center",
+                d3.forceCenter(
+                    width / 2,
+                    height / 2
+                )
             )
-            .force(
-                "position-y",
-                d3.forceY(d => layoutPositions[d.id].y * height)
-                    .strength(1.2)
-            )
-            .alpha(0.5)
+            .alpha(0.2)
             .restart();
+
     });
 
 
@@ -738,33 +668,55 @@ function dragEnded(event, d) {
        ========================================= */
 
     const reset =
-        document.getElementById(
-            "resetGenealogy"
-        );
-
+        document.getElementById("resetGenealogy");
 
     if (reset) {
 
-        reset.addEventListener(
-            "click",
-            () => {
+        reset.addEventListener("click", () => {
 
-                closePanel();
+            closePanel();
+
+            // Restore the original starting arrangement.
+
+            nodeData.forEach(d => {
+
+                const position = layoutPositions[d.id];
+
+                if (position) {
+                    d.fx = position.x;
+                    d.fy = position.y;
+                }
+
+            });
+
+            simulation
+                .alpha(1)
+                .restart();
+
+            // Release nodes after the reset animation.
+
+            setTimeout(() => {
+
+                nodeData.forEach(d => {
+                    d.fx = null;
+                    d.fy = null;
+                });
 
                 simulation
-                    .alpha(1)
+                    .alpha(0.35)
                     .restart();
 
-                svg
-                    .transition()
-                    .duration(400)
-                    .call(
-                        zoom.transform,
-                        d3.zoomIdentity
-                    );
+            }, 500);
 
-            }
-        );
+            svg
+                .transition()
+                .duration(400)
+                .call(
+                    zoom.transform,
+                    d3.zoomIdentity
+                );
+
+        });
 
     }
 
@@ -775,54 +727,29 @@ function dragEnded(event, d) {
    Highlight Connections
    ========================================= */
 
-function highlightConnections(
-    selectedId
-) {
+function highlightConnections(selectedId) {
 
-    const connected =
-        new Set();
+    const connected = new Set();
 
+    connected.add(selectedId);
 
-    connected.add(
-        selectedId
-    );
+    relationships.forEach(([source, target]) => {
 
-
-    relationships.forEach(
-        ([source, target]) => {
-
-            if (
-                source === selectedId
-            ) {
-
-                connected.add(
-                    target
-                );
-
-            }
-
-            if (
-                target === selectedId
-            ) {
-
-                connected.add(
-                    source
-                );
-
-            }
-
+        if (source === selectedId) {
+            connected.add(target);
         }
-    );
 
+        if (target === selectedId) {
+            connected.add(source);
+        }
+
+    });
 
     document
-        .querySelectorAll(
-            ".person-node"
-        )
+        .querySelectorAll(".person-node")
         .forEach(node => {
 
-            const id =
-                node.dataset.person;
+            const id = node.dataset.person;
 
             node.classList.toggle(
                 "dimmed",
@@ -831,17 +758,10 @@ function highlightConnections(
 
         });
 
-
     document
-        .querySelectorAll(
-            ".genealogy-link"
-        )
+        .querySelectorAll(".genealogy-link")
         .forEach(link => {
-
-            link.classList.add(
-                "dimmed"
-            );
-
+            link.classList.add("dimmed");
         });
 
 }
@@ -854,28 +774,15 @@ function highlightConnections(
 function clearConnections() {
 
     document
-        .querySelectorAll(
-            ".person-node"
-        )
+        .querySelectorAll(".person-node")
         .forEach(node => {
-
-            node.classList.remove(
-                "dimmed"
-            );
-
+            node.classList.remove("dimmed");
         });
 
-
     document
-        .querySelectorAll(
-            ".genealogy-link"
-        )
+        .querySelectorAll(".genealogy-link")
         .forEach(link => {
-
-            link.classList.remove(
-                "dimmed"
-            );
-
+            link.classList.remove("dimmed");
         });
 
 }
@@ -887,62 +794,36 @@ function clearConnections() {
 
 function selectPerson(id) {
 
-    const person =
-        genealogy[id];
-
+    const person = genealogy[id];
 
     if (!person) {
         return;
     }
 
-
     document
-        .querySelectorAll(
-            ".person-node"
-        )
+        .querySelectorAll(".person-node")
         .forEach(node => {
-
-            node.classList.remove(
-                "selected"
-            );
-
+            node.classList.remove("selected");
         });
 
-
     const node =
-        document.querySelector(
-            `[data-person="${id}"]`
-        );
-
+        document.querySelector(`[data-person="${id}"]`);
 
     if (node) {
-
-        node.classList.add(
-            "selected"
-        );
-
+        node.classList.add("selected");
     }
 
-
     const panel =
-        document.getElementById(
-            "personPanel"
-        );
-
+        document.getElementById("personPanel");
 
     if (!panel) {
         return;
     }
 
-
     const areas =
         person.areas
-            .map(
-                area =>
-                    `<span>${area}</span>`
-            )
+            .map(area => `<span>${area}</span>`)
             .join("");
-
 
     panel.innerHTML = `
 
@@ -1005,31 +886,15 @@ function selectPerson(id) {
 
     `;
 
+    panel.classList.add("open");
 
-    panel.classList.add(
-        "open"
-    );
-
-
-    panel.setAttribute(
-        "aria-hidden",
-        "false"
-    );
-
+    panel.setAttribute("aria-hidden", "false");
 
     const close =
-        document.getElementById(
-            "closePanel"
-        );
-
+        document.getElementById("closePanel");
 
     if (close) {
-
-        close.addEventListener(
-            "click",
-            closePanel
-        );
-
+        close.addEventListener("click", closePanel);
     }
 
 }
@@ -1042,37 +907,21 @@ function selectPerson(id) {
 function closePanel() {
 
     const panel =
-        document.getElementById(
-            "personPanel"
-        );
-
+        document.getElementById("personPanel");
 
     if (panel) {
 
-        panel.classList.remove(
-            "open"
-        );
+        panel.classList.remove("open");
 
-        panel.setAttribute(
-            "aria-hidden",
-            "true"
-        );
+        panel.setAttribute("aria-hidden", "true");
 
     }
 
-
     document
-        .querySelectorAll(
-            ".person-node"
-        )
+        .querySelectorAll(".person-node")
         .forEach(node => {
-
-            node.classList.remove(
-                "selected"
-            );
-
+            node.classList.remove("selected");
         });
-
 
     clearConnections();
 
