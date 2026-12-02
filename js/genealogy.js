@@ -663,23 +663,31 @@ function initializeGenealogy() {
     }
 
 
-    /* =========================================
-       Drag End
-       ========================================= */
+   /* =========================================
+   Drag End
+   ========================================= */
 
-    function dragEnded(event, d) {
+function dragEnded(event, d) {
 
-        if (!event.active) {
-
-            simulation
-                .alphaTarget(0);
-
-        }
-
-        d.fx = null;
-        d.fy = null;
-
+    if (!event.active) {
+        simulation.alphaTarget(0);
     }
+
+    // Save the node's new position as its updated target.
+    layoutPositions[d.id] = {
+        x: d.x / width,
+        y: d.y / height
+    };
+
+    // Release the node so the simulation can continue.
+    d.fx = null;
+    d.fy = null;
+
+    simulation
+        .alpha(0.15)
+        .restart();
+
+}
 
 
     /* =========================================
